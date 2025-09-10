@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title style="font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif ; color: white;" :  >Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: url('pexels-jplenio-1118873.jpg') center center/cover;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+            width: 300px;
+        }
+        input {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Weather App</h1>
+    <div class="container">
+        <input type="text" id="city" placeholder="Enter city name">
+        <button onclick="getWeatherByCity()">Get Weather</button>
+        <button onclick="getLocation()">Use My Location</button>
+        <div id="weather-info"></div>
+    </div>
+    
+    <script>
+        const apiKey = 'e38e0ba478894321999174031251603';
+        
+        async function getWeather(query) {
+            const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${query}&aqi=yes`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                document.getElementById('weather-info').innerHTML = `
+                    <h2>${data.location.name}, ${data.location.country}</h2>
+                    <p>Temperature: ${data.current.temp_c}°C</p>
+                    <p>Condition: ${data.current.condition.text}</p>
+                    <img src="${data.current.condition.icon}" alt="weather icon">
+                    <p>Humidity: ${data.current.humidity}%</p>
+                    <p>Air Quality Index: ${data.current.air_quality.pm2_5.toFixed(2)}</p>
+                `;
+            } catch (error) {
+                document.getElementById('weather-info').innerHTML = '<p style="color:red;">Failed to fetch weather data.</p>';
+            }
+        }
+        
+        function getWeatherByCity() {
+            const city = document.getElementById('city').value;
+            if (city) {
+                getWeather(city);
+            } else {
+                document.getElementById('weather-info').innerHTML = '<p style="color:red;">Please enter a city name.</p>';
+            }
+        }
+        
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        getWeather(`${position.coords.latitude},${position.coords.longitude}`);
+                    },
+                    () => {
+                        document.getElementById('weather-info').innerHTML = '<p style="color:red;">Location access denied.</p>';
+                    }
+                );
+            } else {
+                document.getElementById('weather-info').innerHTML = '<p style="color:red;">Geolocation is not supported by this browser.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
